@@ -23,6 +23,8 @@ app:
     - GEMINI_EMBEDDING_BASE_URL
     - GENERATION_MODEL
     - EMBEDDING_MODEL
+    - EMBEDDING_API_KEY
+    - EMBEDDING_BASE_URL
     - REASONING_EFFORT
     - TOP_K
 
@@ -48,9 +50,10 @@ evaluation:
     temperature: 0
     seed: 42
   embeddings:
-    provider: gemini
-    model: gemini-embedding-001
-    api_key_env: GEMINI_API_KEY
+    provider: openai
+    model: openai/text-embedding-3-small
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
   runs: 1
   # Ragas expands a metric into multiple judge calls. Keep the smoke suite
   # serial so the OpenRouter judge stays within its in-flight budget.
