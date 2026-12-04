@@ -20,6 +20,8 @@ export interface AppConfig {
   readonly retrievalRanking: RetrievalRanking;
   readonly provider: Provider;
   readonly embeddingModel: string;
+  readonly embeddingApiKey: string;
+  readonly embeddingBaseUrl: string;
   readonly generationModel: string;
   readonly apiKey: string;
   readonly geminiEmbeddingApiKey: string;
@@ -124,6 +126,8 @@ export function loadConfig(env: Env = process.env): AppConfig {
     retrievalRanking: retrievalRanking(env),
     provider: providerRaw,
     embeddingModel,
+    embeddingApiKey: text(env, "EMBEDDING_API_KEY", apiKey),
+    embeddingBaseUrl: text(env, "EMBEDDING_BASE_URL", text(env, "OPENAI_BASE_URL", "https://api.openai.com/v1")),
     generationModel: text(
       env,
       "GENERATION_MODEL",

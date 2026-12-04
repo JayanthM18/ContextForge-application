@@ -41,12 +41,43 @@ function countOf(value: unknown): number {
   return typeof value === "number" ? value : 0;
 }
 
+const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+let nextGroqRequestAt = 0;
+
+async function fetchGeneration(url: string, options: RequestInit): Promise<Response> {
+  const groq = new URL(url).hostname === "api.groq.com";
+  for (let attempt = 0; ; attempt += 1) {
+    if (groq) {
+      const scheduled = Math.max(Date.now(), nextGroqRequestAt);
+      nextGroqRequestAt = scheduled + 15_000;
+      await pause(Math.max(0, scheduled - Date.now()));
+    }
+    // Each attempt gets its own timeout, after the rate-limit wait.
+    const response = await fetch(url, { ...options, signal: AbortSignal.timeout(60_000) });
+    if (!groq || response.status !== 429 || attempt >= 2) return response;
+    const detail = await response.text();
+    const header = response.headers.get("retry-after");
+    const seconds = header === null ? NaN : Number(header);
+    const milliseconds = detail.match(/try again in ([\d.]+)ms/i);
+    const secondsInBody = detail.match(/try again in ([\d.]+)s/i);
+    const delay = Number.isFinite(seconds) ? seconds * 1000
+      : milliseconds ? Number(milliseconds[1])
+      : secondsInBody ? Number(secondsInBody[1]) * 1000 : 15_000;
+    // Daily quota failures cannot be recovered during a PR check.
+    if (/tokens per day|requests per day/i.test(detail) || delay > 60_000) {
+      throw new Error(`Generation quota unavailable: ${detail.slice(0, 400)}`);
+    }
+    console.warn(JSON.stringify({ message: "Groq generation rate limited; retrying", attempt: attempt + 1, delay_ms: Math.max(15_000, delay + 1000) }));
+    await pause(Math.max(15_000, delay + 1000));
+  }
+}
+
 async function generateWithOpenAi(
   question: string,
   contexts: readonly ScoredChunk[],
   config: AppConfig,
 ): Promise<Generation> {
-  const response = await fetch(`${config.apiBaseUrl}/chat/completions`, {
+  const response = await fetchGeneration(`${config.apiBaseUrl}/chat/completions`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
