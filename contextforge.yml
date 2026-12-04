@@ -13,6 +13,8 @@ app:
   health_path: /health
   query_path: /query
   startup_timeout: 120
+  # Allow a paced generation request and bounded transient retries to finish.
+  query_timeout: 180
   # Compose sees only these variables. PROVIDER lets the sample app run
   # offline (PROVIDER=local) for checks that need no model.
   env_passthrough:
