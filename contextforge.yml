@@ -13,6 +13,7 @@ app:
   health_path: /health
   query_path: /query
   startup_timeout: 120
+  query_timeout: 180
   # Compose sees only these variables. PROVIDER lets the sample app run
   # offline (PROVIDER=local) for checks that need no model.
   env_passthrough:
@@ -23,6 +24,8 @@ app:
     - GEMINI_EMBEDDING_BASE_URL
     - GENERATION_MODEL
     - EMBEDDING_MODEL
+    - EMBEDDING_API_KEY
+    - EMBEDDING_BASE_URL
     - REASONING_EFFORT
     - TOP_K
 
@@ -45,9 +48,10 @@ evaluation:
     temperature: 0
     seed: 42
   embeddings:
-    provider: gemini
-    model: gemini-embedding-001
-    api_key_env: GEMINI_API_KEY
+    provider: openai
+    model: openai/text-embedding-3-small
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
   runs: 1
   concurrency: 1
 
