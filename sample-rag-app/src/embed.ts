@@ -135,11 +135,11 @@ interface EmbeddingResponse {
 }
 
 async function embedWithOpenAi(texts: readonly string[], config: AppConfig): Promise<number[][]> {
-  const response = await fetch(`${config.apiBaseUrl}/embeddings`, {
+  const response = await fetch(`${config.embeddingBaseUrl}/embeddings`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      authorization: `Bearer ${config.apiKey}`,
+      authorization: `Bearer ${config.embeddingApiKey}`,
     },
     body: JSON.stringify({ model: config.embeddingModel, input: texts }),
     signal: AbortSignal.timeout(config.requestTimeoutMs),
